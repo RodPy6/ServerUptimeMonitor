@@ -1,0 +1,23 @@
+# secrets
+.env
+
+# virtual environment
+.venv/
+venv/
+
+# database
+*.db
+*.sqlite3
+
+# python cache
+__pycache__/
+*.pyc
+
+# logs
+*.log
+nohup.out
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
