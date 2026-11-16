@@ -20,17 +20,6 @@ def get_connection():
         connection.close()
 
 
-def set_up_monitoring_tables():
-    with get_connection() as cursor:
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS services(
-        url                 TEXT UNIQUE NOT NULL,
-        is_active           BOOL NOT NULL DEFAULT TRUE
-        )
-        """)
-        return True
-
-
 def add_service(url: str):
     with get_connection() as cursor:
         cursor.execute("""
@@ -53,6 +42,7 @@ def remove_service(url: str):
         """, (url, ))
         return True
 
+
 def fetch_live_services():
     with get_connection() as cursor:
         cursor.execute("""
@@ -61,7 +51,7 @@ def fetch_live_services():
         FROM
             services
         WHERE
-            is_active = TRUE
+            is_active = TRUE AND paused = FALSE
         """)
         result = cursor.fetchall()
         urls = [url[0] for url in result]
@@ -76,11 +66,25 @@ def fetch_dead_services():
         FROM
             services
         WHERE
-            is_active = FALSE
+            is_active = FALSE AND paused = FALSE
         """)
         result = cursor.fetchall()
         urls = [url[0] for url in result]
         return urls
+
+
+
+def fetch_all_services():
+    with get_connection() as cursor:
+        cursor.execute("""
+        SELECT
+            url, is_active, paused
+        FROM
+            services
+        """)
+        result = cursor.fetchall()
+        return result
+
 
 
 def set_service_dead(url: str):
@@ -108,4 +112,30 @@ def set_service_live(url: str):
         """, (url, ))
         return True
 
+
+
+def pause_service(url: str):
+    with get_connection() as cursor:
+        cursor.execute("""
+        UPDATE
+            services
+        SET
+            paused = TRUE
+        WHERE
+            url = ?
+        """, (url, ))
+        return True
+
+
+def unpause_service(url: str):
+    with get_connection() as cursor:
+        cursor.execute("""
+        UPDATE
+            services
+        SET
+            paused = FALSE
+        WHERE
+            url = ?
+        """, (url, ))
+        return True
 
